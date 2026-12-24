@@ -297,24 +297,56 @@ function generateDemoResponse(question){
  return t("general");
 }
 
-function sendQuestion(){
- const question=$("question").value.trim();
- if(!question){
-  alert(t("empty"));
-  return;
- }
 
- addMessage(question,"user");
- const decision=classifyQuestion(question);
- const answer=generateDemoResponse(question);
- const routeName=decision.route==="gpt"?t("gpt"):t("claude");
+async function sendQuestion(){
+  const question=$("question").value.trim();
 
- $("lastRoute").textContent=routeName;
- $("routeReason").textContent=decision.reason;
+  if(!question){
+    alert(t("empty"));
+    return;
+  }
 
- addMessage(answer,"assistant",routeName);
- $("question").value="";
+  addMessage(question,"user");
+  $("sendButton").disabled=true;
+
+  try{
+    const response=await fetch("http://127.0.0.1:3000/api/chat",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        question:question,
+        business:business.name
+      })
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.message || "Request failed.");
+    }
+
+    const routeName=data.selectedRoute==="gpt"
+      ?t("gpt")
+      :t("claude");
+
+    $("lastRoute").textContent=routeName;
+    $("routeReason").textContent=data.reason;
+
+    addMessage(data.message,"assistant",routeName);
+    $("question").value="";
+
+  }catch(error){
+    addMessage(
+      "Backend connection failed: "+error.message,
+      "assistant"
+    );
+  }finally{
+    $("sendButton").disabled=false;
+  }
 }
+
 
 function updateLanguage(){
  const keys={
