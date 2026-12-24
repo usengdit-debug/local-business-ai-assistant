@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Local Business AI Assistant</title>
+<title>Local Business Assistant</title>
 <style>
 * { box-sizing: border-box; }
 
@@ -18,7 +18,7 @@ body {
 header {
   background: #173b65;
   color: white;
-  padding: 24px 16px;
+  padding: 24px 15px;
   text-align: center;
 }
 
@@ -26,73 +26,43 @@ header h1 { margin: 0 0 8px; }
 header p { margin: 0; color: #dbeafe; }
 
 .container {
-  max-width: 720px;
-  margin: 28px auto;
-  padding: 16px;
+  max-width: 760px;
+  margin: 25px auto;
+  padding: 15px;
 }
 
 .panel {
   background: white;
-  border-radius: 16px;
+  border-radius: 15px;
   padding: 22px;
   box-shadow: 0 5px 22px rgba(0,0,0,.07);
+  margin-bottom: 18px;
 }
 
 .topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
-select, input, button {
+input, select, textarea, button {
   font: inherit;
-  border-radius: 9px;
   padding: 11px;
+  border-radius: 8px;
 }
 
-select, input {
+input, select, textarea {
   border: 1px solid #cbd5e1;
+  width: 100%;
+  background: white;
 }
 
-#chat {
-  height: 340px;
-  overflow-y: auto;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 14px;
-  margin: 20px 0;
-}
-
-.message {
-  padding: 11px 14px;
-  margin: 10px 0;
-  border-radius: 12px;
-  max-width: 88%;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.bot {
-  background: #e0edff;
-  margin-right: auto;
-}
-
-.user {
-  background: #d1fae5;
-  margin-left: auto;
-}
-
-.input-row {
-  display: flex;
-  gap: 9px;
-}
-
-.input-row input {
-  flex: 1;
-  min-width: 0;
+label {
+  display: block;
+  font-weight: bold;
+  margin: 13px 0 6px;
 }
 
 button {
@@ -105,30 +75,79 @@ button {
 
 button:hover { background: #104875; }
 
+.secondary {
+  background: #e8eff8;
+  color: #173b65;
+}
+
+#chat {
+  height: 330px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 20px 0;
+}
+
+.message {
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 12px;
+  max-width: 90%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.bot { background: #e0edff; }
+.user {
+  background: #d1fae5;
+  margin-left: auto;
+}
+
+.input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.input-row input { flex: 1; min-width: 0; }
+
 .quick {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 8px;
   margin-top: 15px;
 }
 
-.quick button {
-  background: #e8eff8;
-  color: #173b65;
+.quick button { font-size: 13px; }
+
+.hidden { display: none; }
+
+.notice {
+  background: #fff7df;
+  border: 1px solid #f1d58a;
+  border-radius: 9px;
+  padding: 12px;
   font-size: 13px;
+  line-height: 1.5;
 }
 
-.note {
+.small {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
   color: #64748b;
   font-size: 12px;
-  margin-top: 18px;
-  text-align: center;
 }
 
-@media(max-width: 480px) {
-  .container { margin: 12px auto; }
-  .panel { padding: 14px; }
+@media(max-width:480px) {
   .input-row { flex-direction: column; }
+  .panel { padding: 15px; }
 }
 </style>
 </head>
@@ -136,102 +155,200 @@ button:hover { background: #104875; }
 <body>
 
 <header>
-  <h1>Local Business AI Assistant</h1>
+  <h1 id="heading">Local Business AI Assistant</h1>
   <p id="subtitle">Your digital enquiry assistant</p>
 </header>
 
 <main class="container">
+
   <section class="panel">
-
     <div class="topbar">
-      <strong id="business">Sunrise Coaching Centre</strong>
-      <select id="language" onchange="changeLanguage()">
-        <option value="en">English</option>
-        <option value="bn">বাংলা</option>
-      </select>
-    </div>
+      <strong id="businessName">Sunrise Coaching Centre</strong>
 
-    <div id="chat" aria-live="polite">
-      <div class="message bot" id="welcome">
-        Hello! Welcome to Sunrise Coaching Centre.
-        How can I help you today?
+      <div>
+        <select id="language" onchange="changeLanguage()"
+          aria-label="Choose language" style="width:auto">
+          <option value="en">English</option>
+          <option value="bn">বাংলা</option>
+        </select>
       </div>
     </div>
 
+    <div id="chat" aria-live="polite"></div>
+
     <div class="input-row">
-      <input
-        id="question"
-        type="text"
-        placeholder="Type your question here..."
-        onkeydown="if(event.key==='Enter') sendMessage()"
-      >
-      <button onclick="sendMessage()" id="send">Send</button>
+      <input id="question" type="text"
+        placeholder="Type your question..."
+        onkeydown="if(event.key==='Enter') sendMessage()">
+      <button onclick="sendMessage()" id="sendButton">Send</button>
     </div>
 
     <div class="quick">
-      <button onclick="ask('courses')" id="q1">Courses</button>
-      <button onclick="ask('fees')" id="q2">Fees</button>
-      <button onclick="ask('timing')" id="q3">Class timings</button>
-      <button onclick="ask('admission')" id="q4">Admission</button>
+      <button class="secondary" onclick="ask('courses')" id="q1">Courses</button>
+      <button class="secondary" onclick="ask('fees')" id="q2">Fees</button>
+      <button class="secondary" onclick="ask('timing')" id="q3">Timings</button>
+      <button class="secondary" onclick="ask('contact')" id="q4">Contact</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="topbar">
+      <h2 id="ownerTitle">Business Owner Dashboard</h2>
+      <button onclick="toggleDashboard()" id="dashboardButton">
+        Open Settings
+      </button>
     </div>
 
-    <p class="note" id="note">
-      Demonstration prototype. Information is fictional.
-      Contact the business for verified details.
-    </p>
+    <div id="dashboard" class="hidden">
+      <p class="small">
+        Change the information below and save it to update the
+        demonstration chatbot on this browser.
+      </p>
 
+      <label for="businessInput">Business name</label>
+      <input id="businessInput" maxlength="80"
+        placeholder="Enter business name">
+
+      <label for="coursesInput">Courses or services</label>
+      <textarea id="coursesInput" rows="3" maxlength="500"
+        placeholder="Example: English, Mathematics, Computer Science"></textarea>
+
+      <label for="feesInput">Fees or prices</label>
+      <input id="feesInput" maxlength="200"
+        placeholder="Enter verified fees or prices">
+
+      <label for="timingInput">Opening hours or class timings</label>
+      <input id="timingInput" maxlength="200"
+        placeholder="Example: Monday to Saturday, 9 AM to 5 PM">
+
+      <label for="contactInput">Business contact information</label>
+      <input id="contactInput" maxlength="200"
+        placeholder="Enter approved public business contact details">
+
+      <br><br>
+      <button onclick="saveSettings()" id="saveButton">
+        Save Business Information
+      </button>
+
+      <button class="secondary" onclick="resetSettings()"
+        style="margin-left:5px" id="resetButton">
+        Reset Demo
+      </button>
+
+      <p id="saveStatus" class="small" aria-live="polite"></p>
+    </div>
   </section>
+
+  <div class="notice">
+    <strong>Demonstration notice:</strong>
+    This prototype uses sample business information and stores
+    settings only in this browser. The dashboard is not protected
+    by a login. Do not enter real customer records, passwords,
+    private contact information or confidential business data.
+  </div>
+
 </main>
 
+<footer>
+  Local Business AI Assistant | Version 2.0 Demonstration
+</footer>
+
 <script>
-const answers = {
+const defaults = {
+  name: "Sunrise Coaching Centre",
+  courses: "English, Mathematics, Computer Science",
+  fees: "",
+  timings: "",
+  contact: ""
+};
+
+let business = {...defaults};
+
+const text = {
   en: {
-    welcome: "Hello! Welcome to Sunrise Coaching Centre. How can I help you today?",
-    courses: "Our demonstration courses are English, Mathematics and Computer Science.",
-    fees: "Please contact the centre directly for current course fees. We do not have verified fee information in this demonstration.",
-    timing: "Class schedules depend on the course. Please contact the centre for confirmed timings.",
-    admission: "For admission enquiries, please contact the centre directly. Our staff can explain the admission process.",
-    fallback: "I do not have verified information about that question. Please contact the business for assistance.",
+    welcome: "Hello! Welcome to our business. How can I help you today?",
+    courses: "Our available courses and services are: ",
+    noCourses: "Please contact the business for course information.",
+    fees: "Our fees and prices: ",
+    noFees: "Please contact the business for verified fee information.",
+    timing: "Our opening hours and class timings: ",
+    noTiming: "Please contact the business for confirmed timings.",
+    contact: "Business contact information: ",
+    noContact: "Please contact the business through its official channels.",
+    fallback: "I do not have verified information about that question. Please contact a member of our team.",
     placeholder: "Type your question here...",
     subtitle: "Your digital enquiry assistant",
-    send: "Send"
+    send: "Send",
+    owner: "Business Owner Dashboard",
+    open: "Open Settings",
+    close: "Close Settings",
+    save: "Save Business Information",
+    reset: "Reset Demo",
+    saved: "Information saved in this browser.",
+    failed: "Could not save settings in this browser."
   },
   bn: {
-    welcome: "নমস্কার! Sunrise Coaching Centre-এ আপনাকে স্বাগত। কীভাবে সাহায্য করতে পারি?",
-    courses: "আমাদের নমুনা কোর্সগুলি হলো ইংরেজি, গণিত এবং কম্পিউটার সায়েন্স।",
-    fees: "বর্তমান কোর্সের ফি জানতে সরাসরি প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন। এই প্রদর্শনীতে যাচাই করা ফি সংক্রান্ত তথ্য নেই।",
-    timing: "ক্লাসের সময় কোর্স অনুযায়ী আলাদা হতে পারে। নিশ্চিত সময় জানতে প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
-    admission: "ভর্তির বিষয়ে জানতে সরাসরি প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন। কর্মীরা আপনাকে প্রক্রিয়াটি বুঝিয়ে দেবেন।",
-    fallback: "এই প্রশ্নের যাচাই করা তথ্য আমার কাছে নেই। সাহায্যের জন্য সরাসরি প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
+    welcome: "নমস্কার! আমাদের প্রতিষ্ঠানে আপনাকে স্বাগত। কীভাবে সাহায্য করতে পারি?",
+    courses: "আমাদের কোর্স ও পরিষেবাগুলি হলো: ",
+    noCourses: "কোর্সের তথ্যের জন্য প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
+    fees: "আমাদের কোর্সের ফি ও পরিষেবার মূল্য: ",
+    noFees: "যাচাই করা ফি জানতে প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
+    timing: "আমাদের খোলার সময় ও ক্লাসের সময়সূচি: ",
+    noTiming: "নিশ্চিত সময় জানতে প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
+    contact: "প্রতিষ্ঠানের যোগাযোগের তথ্য: ",
+    noContact: "প্রতিষ্ঠানের সরকারি যোগাযোগ মাধ্যমে যোগাযোগ করুন।",
+    fallback: "এই প্রশ্নের যাচাই করা তথ্য আমার কাছে নেই। অনুগ্রহ করে প্রতিষ্ঠানের কর্মীদের সঙ্গে যোগাযোগ করুন।",
     placeholder: "আপনার প্রশ্ন লিখুন...",
     subtitle: "আপনার ডিজিটাল enquiry assistant",
-    send: "পাঠান"
+    send: "পাঠান",
+    owner: "ব্যবসার মালিকের ড্যাশবোর্ড",
+    open: "সেটিংস খুলুন",
+    close: "সেটিংস বন্ধ করুন",
+    save: "তথ্য সংরক্ষণ করুন",
+    reset: "ডেমো রিসেট করুন",
+    saved: "এই ব্রাউজারে তথ্য সংরক্ষিত হয়েছে।",
+    failed: "এই ব্রাউজারে তথ্য সংরক্ষণ করা যায়নি।"
   }
 };
 
-function currentLanguage() {
+function lang() {
   return document.getElementById("language").value;
 }
 
-function addMessage(text, type) {
+function addMessage(message, type) {
+  const element = document.createElement("div");
+  element.className = "message " + type;
+  element.textContent = message;
+  document.getElementById("chat").appendChild(element);
   const chat = document.getElementById("chat");
-  const message = document.createElement("div");
-  message.className = "message " + type;
-  message.textContent = text;
-  chat.appendChild(message);
   chat.scrollTop = chat.scrollHeight;
 }
 
+function updateBusinessDisplay() {
+  document.getElementById("businessName").textContent = business.name;
+}
+
 function getAnswer(question) {
-  const lang = currentLanguage();
+  const t = text[lang()];
   const q = question.toLowerCase();
 
-  if (/course|subject|কোর্স|বিষয়|বিষয়/.test(q)) return answers[lang].courses;
-  if (/fee|price|cost|ফি|টাকা|খরচ/.test(q)) return answers[lang].fees;
-  if (/time|timing|schedule|সময়|সময়|কখন/.test(q)) return answers[lang].timing;
-  if (/admission|admit|ভর্তি/.test(q)) return answers[lang].admission;
+  if (/course|subject|service|কোর্স|বিষয়|বিষয়|পরিষেবা/.test(q)) {
+    return business.courses ? t.courses + business.courses : t.noCourses;
+  }
 
-  return answers[lang].fallback;
+  if (/fee|fees|price|cost|ফি|টাকা|খরচ|মূল্য/.test(q)) {
+    return business.fees ? t.fees + business.fees : t.noFees;
+  }
+
+  if (/time|timing|schedule|hours|সময়|সময়|কখন|সময়সূচি/.test(q)) {
+    return business.timings ? t.timing + business.timings : t.noTiming;
+  }
+
+  if (/contact|phone|email|যোগাযোগ|ফোন|ইমেল/.test(q)) {
+    return business.contact ? t.contact + business.contact : t.noContact;
+  }
+
+  return t.fallback;
 }
 
 function sendMessage() {
@@ -247,31 +364,133 @@ function sendMessage() {
 }
 
 function ask(topic) {
-  const lang = currentLanguage();
-  addMessage(
-    lang === "bn"
-      ? {courses:"কী কী কোর্স আছে?",fees:"কোর্সের ফি কত?",timing:"ক্লাস কখন হয়?",admission:"ভর্তি কীভাবে হবে?"}[topic]
-      : {courses:"What courses are available?",fees:"What are the fees?",timing:"What are the class timings?",admission:"How can I apply for admission?"}[topic],
-    "user"
-  );
-  addMessage(answers[lang][topic], "bot");
+  const questions = {
+    en: {
+      courses: "What courses are available?",
+      fees: "What are the fees?",
+      timing: "What are the class timings?",
+      contact: "How can I contact you?"
+    },
+    bn: {
+      courses: "কী কী কোর্স আছে?",
+      fees: "কোর্সের ফি কত?",
+      timing: "ক্লাসের সময় কখন?",
+      contact: "যোগাযোগ করব কীভাবে?"
+    }
+  };
+
+  const question = questions[lang()][topic];
+  addMessage(question, "user");
+  addMessage(getAnswer(question), "bot");
+}
+
+function toggleDashboard() {
+  const dashboard = document.getElementById("dashboard");
+  dashboard.classList.toggle("hidden");
+
+  const isOpen = !dashboard.classList.contains("hidden");
+  document.getElementById("dashboardButton").textContent =
+    isOpen ? text[lang()].close : text[lang()].open;
+}
+
+function fillForm() {
+  document.getElementById("businessInput").value = business.name;
+  document.getElementById("coursesInput").value = business.courses;
+  document.getElementById("feesInput").value = business.fees;
+  document.getElementById("timingInput").value = business.timings;
+  document.getElementById("contactInput").value = business.contact;
+}
+
+function saveSettings() {
+  business = {
+    name: document.getElementById("businessInput").value.trim() || defaults.name,
+    courses: document.getElementById("coursesInput").value.trim(),
+    fees: document.getElementById("feesInput").value.trim(),
+    timings: document.getElementById("timingInput").value.trim(),
+    contact: document.getElementById("contactInput").value.trim()
+  };
+
+  try {
+    localStorage.setItem("localBusinessDemo", JSON.stringify(business));
+    document.getElementById("saveStatus").textContent = text[lang()].saved;
+  } catch (error) {
+    document.getElementById("saveStatus").textContent = text[lang()].failed;
+  }
+
+  updateBusinessDisplay();
+  document.getElementById("chat").innerHTML = "";
+  addMessage(text[lang()].welcome, "bot");
+}
+
+function resetSettings() {
+  business = {...defaults};
+
+  try {
+    localStorage.removeItem("localBusinessDemo");
+  } catch (error) {
+    document.getElementById("saveStatus").textContent = text[lang()].failed;
+    return;
+  }
+
+  fillForm();
+  updateBusinessDisplay();
+  document.getElementById("saveStatus").textContent = "";
+  document.getElementById("chat").innerHTML = "";
+  addMessage(text[lang()].welcome, "bot");
 }
 
 function changeLanguage() {
-  const lang = currentLanguage();
-  document.getElementById("subtitle").textContent = answers[lang].subtitle;
-  document.getElementById("send").textContent = answers[lang].send;
-  document.getElementById("question").placeholder = answers[lang].placeholder;
-  document.getElementById("q1").textContent = lang === "bn" ? "কোর্স" : "Courses";
-  document.getElementById("q2").textContent = lang === "bn" ? "ফি" : "Fees";
-  document.getElementById("q3").textContent = lang === "bn" ? "ক্লাসের সময়" : "Class timings";
-  document.getElementById("q4").textContent = lang === "bn" ? "ভর্তি" : "Admission";
-  document.getElementById("note").textContent = lang === "bn"
-    ? "এটি একটি নমুনা প্রদর্শনী। তথ্যগুলি কাল্পনিক। নিশ্চিত তথ্যের জন্য প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।"
-    : "Demonstration prototype. Information is fictional. Contact the business for verified details.";
+  const t = text[lang()];
+
+  document.getElementById("subtitle").textContent = t.subtitle;
+  document.getElementById("sendButton").textContent = t.send;
+  document.getElementById("question").placeholder = t.placeholder;
+  document.getElementById("ownerTitle").textContent = t.owner;
+  document.getElementById("saveButton").textContent = t.save;
+  document.getElementById("resetButton").textContent = t.reset;
+
+  document.getElementById("q1").textContent =
+    lang() === "bn" ? "কোর্স" : "Courses";
+  document.getElementById("q2").textContent =
+    lang() === "bn" ? "ফি" : "Fees";
+  document.getElementById("q3").textContent =
+    lang() === "bn" ? "সময়" : "Timings";
+  document.getElementById("q4").textContent =
+    lang() === "bn" ? "যোগাযোগ" : "Contact";
+
+  const isOpen = !document.getElementById("dashboard").classList.contains("hidden");
+  document.getElementById("dashboardButton").textContent =
+    isOpen ? t.close : t.open;
+
   document.getElementById("chat").innerHTML = "";
-  addMessage(answers[lang].welcome, "bot");
+  addMessage(t.welcome, "bot");
 }
+
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem("localBusinessDemo");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === "object") {
+        business = {
+          name: typeof parsed.name === "string" ? parsed.name.slice(0,80) : defaults.name,
+          courses: typeof parsed.courses === "string" ? parsed.courses.slice(0,500) : "",
+          fees: typeof parsed.fees === "string" ? parsed.fees.slice(0,200) : "",
+          timings: typeof parsed.timings === "string" ? parsed.timings.slice(0,200) : "",
+          contact: typeof parsed.contact === "string" ? parsed.contact.slice(0,200) : ""
+        };
+      }
+    }
+  } catch (error) {
+    business = {...defaults};
+  }
+
+  fillForm();
+  updateBusinessDisplay();
+  addMessage(text.en.welcome, "bot");
+}
+
+loadSettings();
 </script>
 
 </body>
